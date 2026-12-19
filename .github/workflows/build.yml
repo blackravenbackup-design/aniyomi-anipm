@@ -33,9 +33,9 @@ jobs:
         run: |
           rm -rf repo-output
           mkdir -p repo-output/apk
-          cp app/build/outputs/apk/debug/*.apk repo-output/apk/aniyomi-en.anipm-v14.2.apk
+          cp app/build/outputs/apk/debug/*.apk repo-output/apk/aniyomi-en.anipm-v14.3.apk
           cat << 'EOF' > repo-output/index.min.json
-          [{"name":"Aniyomi: AniPM","pkg":"eu.kanade.tachiyomi.animeextension.en.anipm","apk":"aniyomi-en.anipm-v14.2.apk","lang":"en","code":2,"version":"14.2","nsfw":0,"sources":[{"name":"AniPM","lang":"en","id":"anipm","baseUrl":"https://anipm.pk"}]}]
+          [{"name":"Aniyomi: AniPM","pkg":"eu.kanade.tachiyomi.animeextension.en.anipm","apk":"aniyomi-en.anipm-v14.3.apk","lang":"en","code":3,"version":"14.3","nsfw":0,"sources":[{"name":"AniPM","lang":"en","id":"anipm","baseUrl":"https://anipm.pk"}]}]
           EOF
 
       - name: Publish to repo branch

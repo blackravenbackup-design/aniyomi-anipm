@@ -79,14 +79,20 @@ class AniPM : AnimeHttpSource() {
 
         val sortFilter = filters.filterIsInstance<SortFilter>().firstOrNull()
         val sortValue = sortFilter?.selectedValue() ?: "trending"
-        val formatFilter = filters.filterIsInstance<FormatFilter>().firstOrNull()
-        val formatValue = formatFilter?.selectedValue().orEmpty()
+        val formatValue = filters.filterIsInstance<FormatFilter>().firstOrNull()?.selectedValue().orEmpty()
+        val statusValue = filters.filterIsInstance<StatusFilter>().firstOrNull()?.selectedValue().orEmpty()
+        val languageValue = filters.filterIsInstance<LanguageFilter>().firstOrNull()?.selectedValue().orEmpty()
+        val genreValue = filters.filterIsInstance<GenreFilter>().firstOrNull()?.selectedValue().orEmpty()
+        val studioValue = filters.filterIsInstance<StudioFilter>().firstOrNull()?.selectedValue().orEmpty()
+
         val urlBuilder = "$baseUrl/api/anime/browse".toHttpUrl().newBuilder()
             .addQueryParameter("sort", sortValue)
             .addQueryParameter("page", page.toString())
-        if (formatValue.isNotEmpty()) {
-            urlBuilder.addQueryParameter("format", formatValue)
-        }
+        if (formatValue.isNotEmpty()) urlBuilder.addQueryParameter("format", formatValue)
+        if (statusValue.isNotEmpty()) urlBuilder.addQueryParameter("status", statusValue)
+        if (languageValue.isNotEmpty()) urlBuilder.addQueryParameter("language", languageValue)
+        if (genreValue.isNotEmpty()) urlBuilder.addQueryParameter("genre", genreValue)
+        if (studioValue.isNotEmpty()) urlBuilder.addQueryParameter("studio", studioValue)
         return GET(urlBuilder.build(), headers)
     }
 
@@ -303,22 +309,66 @@ class AniPM : AnimeHttpSource() {
     override fun getFilterList(): AnimeFilterList = AnimeFilterList(
         SortFilter(),
         FormatFilter(),
+        StatusFilter(),
+        LanguageFilter(),
+        GenreFilter(),
+        StudioFilter(),
     )
 
     private class SortFilter : AnimeFilter.Select<String>(
         "Sort",
-        arrayOf("Trending", "Popular", "Newest"),
+        arrayOf("Trending", "Popular", "Top Rated", "MAL Rating", "Newest", "A-Z", "Most Episodes"),
     ) {
-        private val sortValues = arrayOf("trending", "popular", "newest")
+        private val sortValues = arrayOf("trending", "popular", "score", "mal", "newest", "title", "episodes")
         fun selectedValue(): String = sortValues[state]
     }
 
     private class FormatFilter : AnimeFilter.Select<String>(
         "Format",
-        arrayOf("All", "TV", "Movie", "OVA"),
+        arrayOf("Any", "TV", "Movie", "OVA", "ONA", "Special"),
     ) {
-        private val formatValues = arrayOf("", "TV", "Movie", "OVA")
+        private val formatValues = arrayOf("", "TV", "Movie", "OVA", "ONA", "Special")
         fun selectedValue(): String = formatValues[state]
+    }
+
+    private class StatusFilter : AnimeFilter.Select<String>(
+        "Status",
+        arrayOf("Any", "Releasing", "Finished"),
+    ) {
+        private val statusValues = arrayOf("", "Releasing", "Finished")
+        fun selectedValue(): String = statusValues[state]
+    }
+
+    private class LanguageFilter : AnimeFilter.Select<String>(
+        "Language",
+        arrayOf("Any", "Sub", "Dub"),
+    ) {
+        private val langValues = arrayOf("", "sub", "dub")
+        fun selectedValue(): String = langValues[state]
+    }
+
+    private class GenreFilter : AnimeFilter.Select<String>(
+        "Genre",
+        arrayOf(
+            "Any", "Action", "Adventure", "Comedy", "Drama", "Fantasy",
+            "Horror", "Mystery", "Psychological", "Romance", "Sci-Fi",
+            "Slice of Life", "Sports", "Supernatural", "Thriller",
+        ),
+    ) {
+        fun selectedValue(): String = if (state == 0) "" else values[state]
+    }
+
+    private class StudioFilter : AnimeFilter.Select<String>(
+        "Studio",
+        arrayOf(
+            "Any", "Toei Animation", "Sunrise", "J.C.Staff", "Madhouse",
+            "Production I.G", "Studio Deen", "TMS Entertainment", "Studio Pierrot",
+            "A-1 Pictures", "Bones", "Kyoto Animation", "MAPPA", "Wit Studio",
+            "CloverWorks", "ufotable", "David Production", "P.A. Works",
+            "Shaft", "Trigger", "Doga Kobo", "Silver Link.", "LIDENFILMS",
+        ),
+    ) {
+        fun selectedValue(): String = if (state == 0) "" else values[state]
     }
 
     // ============================== Helpers ===============================
