@@ -210,7 +210,10 @@ class AniPM : AnimeHttpSource() {
                     val slug = watchPath.substring(0, split)
                     val betaId = watchPath.substring(split + 1)
                     val masterUrl = "$origin/hls/$betaId-$slug/E${"%04d".format(epInt)}/master.m3u8"
-                    val betaHeaders = headersBuilder().set("Referer", "$origin/").build()
+                    val betaHeaders = headersBuilder()
+                        .removeAll("Origin")
+                        .set("Referer", "$origin/")
+                        .build()
                     videos.add(
                         Video(
                             url = masterUrl,
@@ -243,8 +246,12 @@ class AniPM : AnimeHttpSource() {
             }
         }
 
-        val settlarPlayHeaders = headersBuilder().set("Referer", "https://embed.settlar.io/").build()
+        val settlarPlayHeaders = headersBuilder()
+            .removeAll("Origin")
+            .set("Referer", "https://embed.settlar.io/")
+            .build()
         val settlarApiHeaders = headersBuilder()
+            .removeAll("Origin")
             .set("Referer", "https://embed.settlar.io/embed/v1")
             .set("Accept", "application/json")
             .build()
