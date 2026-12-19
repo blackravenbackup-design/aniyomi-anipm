@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,8 +29,20 @@ jobs:
       - name: Build Debug APK
         run: gradle assembleDebug --stacktrace
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - name: Prepare Aniyomi repo output
+        run: |
+          rm -rf repo-output
+          mkdir -p repo-output/apk
+          cp app/build/outputs/apk/debug/*.apk repo-output/apk/aniyomi-en.anipm-v14.1.apk
+          cat << 'EOF' > repo-output/index.min.json
+          [{"name":"Aniyomi: AniPM","pkg":"eu.kanade.tachiyomi.animeextension.en.anipm","apk":"aniyomi-en.anipm-v14.1.apk","lang":"en","code":1,"version":"14.1","nsfw":0,"sources":[{"name":"AniPM","lang":"en","id":"anipm","baseUrl":"https://anipm.pk"}]}]
+          EOF
+
+      - name: Publish to repo branch
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          name: aniyomi-anipm-debug
-          path: app/build/outputs/apk/debug/*.apk
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./repo-output
+          publish_branch: repo
+          keep_files: false
+          force_orphan: true
